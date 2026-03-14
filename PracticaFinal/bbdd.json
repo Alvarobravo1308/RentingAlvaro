@@ -1,0 +1,66 @@
+{
+  "marcas": [
+    {
+      "id": "1",
+      "nombre": "Alfa Romeo",
+      "origen": "Italia",
+      "anioFundacion": 1910
+    },
+    {
+      "id": "2",
+      "nombre": "seat",
+      "origen": "Espana",
+      "anioFundacion": 2010
+    },
+    {
+      "id": "3",
+      "nombre": "audi",
+      "origen": "Alemania",
+      "anioFundacion": 2014
+    }
+  ],
+  "modelos": [
+    {
+      "id": "1",
+      "idMarca": "1",
+      "modelo": "Giulia",
+      "extraPorModelo": 12
+    },
+    {
+      "id": "2",
+      "idMarca": "2",
+      "modelo": "Ibiza",
+      "extraPorModelo": 4
+    },
+    {
+      "id": "3",
+      "idMarca": "3",
+      "modelo": "a4",
+      "extraPorModelo": 3
+    }
+  ],
+  "vehiculos": [
+    {
+      "id": "1",
+      "idModelo": "1",
+      "precioDia": 98,
+      "puertas": 4,
+      "sillaInfantil": false
+    }
+  ],
+  "clientes": [
+    {
+      "id": "1",
+      "nombre": "Diego Velázquez",
+      "dni": "76523137I",
+      "alquileres": [
+        {
+          "idVehiculo": "1",
+          "numDias": 4,
+          "fechaInic": "12/11/2025"
+        }
+      ]
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
