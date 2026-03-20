@@ -103,6 +103,28 @@ export async function getModelos() {
   return fetchJson('/modelos')
 }
 
+export async function updateModelo(id, payload) {
+  const idModelo = String(id || '').trim()
+  if (!idModelo) {
+    throw new Error('Id de modelo no valido.')
+  }
+
+  const modeloActual = await fetchJson(`/modelos/${idModelo}`)
+  const extraPorModelo = Number(payload?.extraPorModelo)
+
+  if (!Number.isFinite(extraPorModelo) || extraPorModelo < 0) {
+    throw new Error('El extra por modelo debe ser un numero mayor o igual que 0.')
+  }
+
+  return fetchJson(`/modelos/${idModelo}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      ...modeloActual,
+      extraPorModelo
+    })
+  })
+}
+
 export async function createModelo(payload) {
   const { idMarca, modelo, extraPorModelo } = validateModeloPayload(payload)
   const marcas = await getMarcas()
@@ -133,5 +155,183 @@ export async function createModelo(payload) {
   return fetchJson('/modelos', {
     method: 'POST',
     body: JSON.stringify(nuevoModelo)
+  })
+}
+
+function validateVehiculoPayload(payload) {
+  const idModelo = String(payload?.idModelo || '').trim()
+  const precioDia = Number(payload?.precioDia)
+  const puertas = Number(payload?.puertas)
+  const sillaInfantil = Boolean(payload?.sillaInfantil)
+
+  if (!idModelo) {
+    throw new Error('Debes seleccionar un modelo.')
+  }
+
+  if (!Number.isFinite(precioDia) || precioDia <= 0) {
+    throw new Error('El precio por dia debe ser mayor que 0.')
+  }
+
+  if (!Number.isInteger(puertas) || puertas < 2 || puertas > 7) {
+    throw new Error('El numero de puertas debe estar entre 2 y 7.')
+  }
+
+  return { idModelo, precioDia, puertas, sillaInfantil }
+}
+
+function validateClientePayload(payload) {
+  const nombre = String(payload?.nombre || '').trim()
+  const dni = String(payload?.dni || '').trim()
+
+  if (!nombre) {
+    throw new Error('El nombre es obligatorio.')
+  }
+
+  if (!dni) {
+    throw new Error('El DNI es obligatorio.')
+  }
+
+  return { nombre, dni }
+}
+
+export async function getVehiculos() {
+  return fetchJson('/vehiculos')
+}
+
+export async function createVehiculo(payload) {
+  const vehiculos = await getVehiculos()
+  const modelos = await getModelos()
+  const { idModelo, precioDia, puertas, sillaInfantil } = validateVehiculoPayload(payload)
+
+  const modeloExiste = modelos.some((modelo) => String(modelo.id) === idModelo)
+  if (!modeloExiste) {
+    throw new Error('El modelo seleccionado no existe.')
+  }
+
+  const nuevoVehiculo = {
+    id: nextStringId(vehiculos),
+    idModelo,
+    precioDia,
+    puertas,
+    sillaInfantil
+  }
+
+  return fetchJson('/vehiculos', {
+    method: 'POST',
+    body: JSON.stringify(nuevoVehiculo)
+  })
+}
+
+export async function getClientes() {
+  return fetchJson('/clientes')
+}
+
+export async function createCliente(payload) {
+  const clientes = await getClientes()
+  const { nombre, dni } = validateClientePayload(payload)
+
+  const dniDuplicado = clientes.some(
+    (cliente) => toComparableText(cliente.dni) === toComparableText(dni)
+  )
+
+  if (dniDuplicado) {
+    throw new Error('Ya existe un cliente con ese DNI.')
+  }
+
+  const nuevoCliente = {
+    id: nextStringId(clientes),
+    nombre,
+    dni,
+    alquileres: []
+  }
+
+  return fetchJson('/clientes', {
+    method: 'POST',
+    body: JSON.stringify(nuevoCliente)
+  })
+}
+
+export async function updateCliente(id, payload) {
+  const idCliente = String(id || '').trim()
+  if (!idCliente) {
+    throw new Error('Id de cliente no valido.')
+  }
+
+  const clientes = await getClientes()
+  const clienteActual = clientes.find((cliente) => String(cliente.id) === idCliente)
+
+  if (!clienteActual) {
+    throw new Error('No se encontro el cliente seleccionado.')
+  }
+
+  const { nombre, dni } = validateClientePayload(payload)
+
+  const dniDuplicado = clientes.some(
+    (cliente) =>
+      String(cliente.id) !== idCliente &&
+      toComparableText(cliente.dni) === toComparableText(dni)
+  )
+
+  if (dniDuplicado) {
+    throw new Error('Ya existe otro cliente con ese DNI.')
+  }
+
+  return fetchJson(`/clientes/${idCliente}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      ...clienteActual,
+      nombre,
+      dni
+    })
+  })
+}
+
+export async function deleteCliente(id) {
+  const idCliente = String(id || '').trim()
+  if (!idCliente) {
+    throw new Error('Id de cliente no valido.')
+  }
+
+  await fetchJson(`/clientes/${idCliente}`, { method: 'DELETE' })
+}
+
+export async function registrarAlquiler({ idCliente, idVehiculo, numDias, fechaInic }) {
+  const clienteId = String(idCliente || '').trim()
+  const vehiculoId = String(idVehiculo || '').trim()
+  const dias = Number(numDias)
+  const fecha = String(fechaInic || '').trim()
+
+  if (!clienteId || !vehiculoId || !fecha || !Number.isInteger(dias) || dias <= 0) {
+    throw new Error('Debes completar todos los datos del alquiler.')
+  }
+
+  const [clientes, vehiculos] = await Promise.all([getClientes(), getVehiculos()])
+  const cliente = clientes.find((item) => String(item.id) === clienteId)
+  const vehiculo = vehiculos.find((item) => String(item.id) === vehiculoId)
+
+  if (!cliente) {
+    throw new Error('Cliente no encontrado.')
+  }
+
+  if (!vehiculo) {
+    throw new Error('Vehiculo no encontrado.')
+  }
+
+  const alquileresActuales = Array.isArray(cliente.alquileres) ? cliente.alquileres : []
+  const clienteActualizado = {
+    ...cliente,
+    alquileres: [
+      ...alquileresActuales,
+      {
+        idVehiculo: vehiculoId,
+        numDias: dias,
+        fechaInic: fecha
+      }
+    ]
+  }
+
+  return fetchJson(`/clientes/${clienteId}`, {
+    method: 'PUT',
+    body: JSON.stringify(clienteActualizado)
   })
 }

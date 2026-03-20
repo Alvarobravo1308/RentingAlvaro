@@ -17,6 +17,12 @@
       "nombre": "audi",
       "origen": "Alemania",
       "anioFundacion": 2014
+    },
+    {
+      "id": "4",
+      "nombre": "BMW",
+      "origen": "Alemania",
+      "anioFundacion": 2000
     }
   ],
   "modelos": [
@@ -37,6 +43,12 @@
       "idMarca": "3",
       "modelo": "a4",
       "extraPorModelo": 3
+    },
+    {
+      "id": "4",
+      "idMarca": "4",
+      "modelo": "E46",
+      "extraPorModelo": 6
     }
   ],
   "vehiculos": [
@@ -46,20 +58,58 @@
       "precioDia": 98,
       "puertas": 4,
       "sillaInfantil": false
+    },
+    {
+      "id": "2",
+      "idModelo": "2",
+      "precioDia": 300,
+      "puertas": 3,
+      "sillaInfantil": false
+    },
+    {
+      "id": "3",
+      "idModelo": "4",
+      "precioDia": 100,
+      "puertas": 5,
+      "sillaInfantil": false
+    },
+    {
+      "id": "4",
+      "idModelo": "3",
+      "precioDia": 80,
+      "puertas": 5,
+      "sillaInfantil": false
     }
   ],
   "clientes": [
     {
       "id": "1",
-      "nombre": "Diego Velázquez",
-      "dni": "76523137I",
+      "nombre": "Alvaro",
+      "dni": "32323434c",
+      "alquileres": []
+    },
+    {
+      "id": "2",
+      "nombre": "felipe",
+      "dni": "35465777r",
       "alquileres": [
         {
           "idVehiculo": "1",
-          "numDias": 4,
-          "fechaInic": "12/11/2025"
+          "numDias": 3,
+          "fechaInic": "2070372026"
+        },
+        {
+          "idVehiculo": "1",
+          "numDias": 3,
+          "fechaInic": "20/03/2026"
         }
       ]
+    },
+    {
+      "id": "3",
+      "nombre": "dani",
+      "dni": "66666666t",
+      "alquileres": []
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
