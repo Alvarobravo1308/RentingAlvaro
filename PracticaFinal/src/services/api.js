@@ -70,6 +70,21 @@ function nextStringId(items) {
   return String(maxId + 1)
 }
 
+function normalizeFechaInicio(rawFecha) {
+  const value = String(rawFecha || '').trim()
+  if (!value) {
+    return ''
+  }
+
+  // Native date input sends yyyy-mm-dd; keep bbdd format as dd/mm/yyyy.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split('-')
+    return `${day}/${month}/${year}`
+  }
+
+  return value
+}
+
 export async function getMarcas() {
   return fetchJson('/marcas')
 }
@@ -299,10 +314,14 @@ export async function registrarAlquiler({ idCliente, idVehiculo, numDias, fechaI
   const clienteId = String(idCliente || '').trim()
   const vehiculoId = String(idVehiculo || '').trim()
   const dias = Number(numDias)
-  const fecha = String(fechaInic || '').trim()
+  const fecha = normalizeFechaInicio(fechaInic)
 
   if (!clienteId || !vehiculoId || !fecha || !Number.isInteger(dias) || dias <= 0) {
     throw new Error('Debes completar todos los datos del alquiler.')
+  }
+
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) {
+    throw new Error('La fecha de inicio debe tener formato dd/mm/aaaa.')
   }
 
   const [clientes, vehiculos] = await Promise.all([getClientes(), getVehiculos()])

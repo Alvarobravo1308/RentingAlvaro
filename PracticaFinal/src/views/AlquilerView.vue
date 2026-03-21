@@ -158,7 +158,7 @@ onMounted(cargarDatos)
 
       <label>
         Fecha de inicio
-        <input v-model="formulario.fechaInic" type="text" placeholder="dd/mm/aaaa" required />
+        <input v-model="formulario.fechaInic" type="date" required />
       </label>
 
       <button type="submit">Alquilar</button>

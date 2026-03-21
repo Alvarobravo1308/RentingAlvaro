@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import PageCard from '../components/PageCard.vue'
 import VehiculoForm from '../components/VehiculoForm.vue'
 import {
@@ -133,7 +132,6 @@ onMounted(cargarDatos)
       <li v-for="vehiculo in fichasVehiculo" :key="vehiculo.id" class="vehiculo-card">
         <strong>{{ vehiculo.marcaNombre }} {{ vehiculo.modeloNombre }}</strong>
         <span>{{ Number(vehiculo.precioDia) }} EUR/dia</span>
-        <small>Puertas: {{ vehiculo.puertas }} | Silla infantil: {{ vehiculo.sillaInfantil ? 'Si' : 'No' }}</small>
         <p>Clientes que lo han alquilado:</p>
         <ul class="list-reset client-mini-list" v-if="vehiculo.clientesVehiculo.length">
           <li v-for="cliente in vehiculo.clientesVehiculo" :key="cliente.id">
@@ -149,19 +147,6 @@ onMounted(cargarDatos)
       <button type="button" @click="mostrarFormulario = !mostrarFormulario">
         {{ mostrarFormulario ? 'Ocultar Nuevo Vehiculo' : 'Nuevo Vehiculo' }}
       </button>
-
-      <RouterLink
-        class="link-button"
-        :to="{
-          path: '/nuevo-vehiculo',
-          query: {
-            marca: marcaSeleccionada || undefined,
-            modelo: modeloSeleccionado || undefined
-          }
-        }"
-      >
-        Ir a vista Nuevo Vehiculo
-      </RouterLink>
     </div>
 
     <div v-if="mostrarFormulario" class="inline-block">
